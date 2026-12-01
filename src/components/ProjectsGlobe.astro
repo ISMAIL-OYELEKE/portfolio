@@ -107,7 +107,7 @@ const short = (t: string) => t.replace(/:.*$/, '').replace(' on AWS', '');
     font-size: 0.68rem;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    opacity: 0.6;
+    color: var(--text-muted);
   }
   .globe__panel {
     display: flex;
@@ -285,7 +285,15 @@ const short = (t: string) => t.replace(/:.*$/, '').replace(' on AWS', '');
   import { initGlobe } from '../lib/globe';
 
   const root = document.querySelector<HTMLElement>('[data-globe]');
-  if (root) {
+  // The globe (d3-geo and the map data) waits until the page has finished
+  // loading, so on a phone, where it sits just below the banner, it never
+  // competes with the first paint.
+  const afterLoad = (fn: () => void) => {
+    const idle = () => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 2000 }) : setTimeout(fn, 200));
+    if (document.readyState === 'complete') idle();
+    else addEventListener('load', idle, { once: true });
+  };
+  if (root) afterLoad(() => {
     const io = new IntersectionObserver(
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) {
@@ -296,5 +304,5 @@ const short = (t: string) => t.replace(/:.*$/, '').replace(' on AWS', '');
       { rootMargin: '300px 0px' },
     );
     io.observe(root);
-  }
+  });
 </script>
