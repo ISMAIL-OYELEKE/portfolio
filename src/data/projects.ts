@@ -65,6 +65,7 @@ export const projects: Project[] = [
     repo: 'https://github.com/ISMAIL-OYELEKE/aetherpay-infra',
     article:
       'https://medium.com/@ismailoyeleke2003/i-deployed-203-aws-resources-through-a-signed-terraform-pipeline-then-tore-them-all-down-ccace909d170',
+    linkedin: 'https://lnkd.in/p/eQukKd8S',
     metaTitle: 'AetherPay Multi Region Infrastructure on AWS',
     metaDescription:
       'How Ismail Oyeleke built multi region payment infrastructure on AWS in Terraform, with a 2 of 3 region ledger and a signed, approved pipeline.',
