@@ -10,7 +10,22 @@ export const home = { name: 'Lagos', lat: 6.5, lon: 3.4 };
 /** The S3 bucket behind ismailoyeleke.com (see the portfolio case study). */
 export const origin = { name: 'S3 bucket', region: 'us-east-1', lat: 38.9, lon: -77.4 };
 
-export const builds: { slug: string; region: string; city: string; lat: number; lon: number }[] = [
+/** A further region a project ran in, beside its main one. */
+export type Site = { region: string; city: string; role: string; lat: number; lon: number };
+
+export const builds: { slug: string; region: string; city: string; lat: number; lon: number; role?: string; sites?: Site[] }[] = [
+  {
+    slug: 'aetherpay-infrastructure',
+    region: 'us-east-1',
+    city: 'N. Virginia',
+    role: 'primary',
+    lat: 38.9,
+    lon: -77.4,
+    sites: [
+      { region: 'us-east-2', city: 'Ohio', role: 'ledger replica', lat: 40.0, lon: -83.0 },
+      { region: 'us-west-2', city: 'Oregon', role: 'ledger witness', lat: 45.6, lon: -121.2 },
+    ],
+  },
   { slug: 'kestrel-loan-platform', region: 'eu-west-1', city: 'Ireland', lat: 53.3, lon: -6.3 },
   { slug: 'enterprise-staff-portal', region: 'eu-west-2', city: 'London', lat: 51.5, lon: -0.1 },
   { slug: 'portfolio-on-s3-cloudfront-route-53', region: 'us-east-1', city: 'N. Virginia', lat: 38.9, lon: -77.4 },

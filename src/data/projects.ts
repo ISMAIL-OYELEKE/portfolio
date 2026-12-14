@@ -30,6 +30,151 @@ export type Project = {
 
 export const projects: Project[] = [
   {
+    slug: 'aetherpay-infrastructure',
+    diagram: {
+      width: 1820,
+      height: 1290,
+      alt: 'Architecture diagram of the AetherPay regional stack in us-east-1: payment partners reach Route 53, AWS WAF and an Application Load Balancer that ends TLS 1.3 in public subnets. In private app subnets with no default route, an ECS Fargate ingestor checks Valkey for duplicates and an ECS Fargate settler writes to Aurora PostgreSQL, both in isolated subnets, and appends to a DynamoDB ledger journal that is a multi region global table. A key rotation Lambda and VPC interface endpoints give private access to SQS, Secrets Manager, KMS and CloudWatch, which alarms through SNS.',
+    },
+    title: 'AetherPay Infrastructure on AWS',
+    kind: 'cloud',
+    date: 'November 2026',
+    dateISO: '2026-11-09',
+    context: 'A production style build for a fictional payment platform',
+    summary:
+      'Multi region AWS infrastructure in Terraform for a webhook and settlement platform: Fargate services behind TLS 1.3 and AWS WAF, a ledger that commits only in 2 of 3 regions, and a pipeline that applies only a signed, approved plan.',
+    problem:
+      'AetherPay, a fictional payment platform, receives signed webhooks from payment rails and custodians and has to turn each one into exactly one ledger entry. The happy path is easy. The hard part is staying correct when a webhook is replayed or forged, the cache goes down, a task crashes between accepting an event and recording it, or a whole AWS region fails while the old primary keeps settling. In payments, that split brain means paying out twice. I codified the whole platform in Terraform, then deployed, tested and tore it down on a real AWS account.',
+    stack: [
+      'ECS Fargate',
+      'DynamoDB global tables',
+      'Aurora Serverless v2',
+      'ElastiCache for Valkey',
+      'Amazon SQS',
+      'AWS WAF',
+      'Application Load Balancer',
+      'AWS KMS',
+      'Secrets Manager',
+      'Route 53',
+      'VPC endpoints',
+      'Terraform',
+      'GitHub Actions',
+      'CloudWatch',
+    ],
+    featured: true,
+    repo: 'https://github.com/ISMAIL-OYELEKE/aetherpay-infra',
+    article:
+      'https://medium.com/@ismailoyeleke2003/i-deployed-203-aws-resources-through-a-signed-terraform-pipeline-then-tore-them-all-down-ccace909d170',
+    linkedin: 'https://lnkd.in/p/eQukKd8S',
+    metaTitle: 'AetherPay Multi Region Infrastructure on AWS',
+    metaDescription:
+      'How Ismail Oyeleke built multi region payment infrastructure on AWS in Terraform, with a 2 of 3 region ledger and a signed, approved pipeline.',
+    build: [
+      {
+        heading: 'The application',
+        points: [
+          'Partners send HMAC signed webhooks over HTTPS. An ingestor on ECS Fargate checks the signature, drops duplicates using Valkey, and answers 202 only once the event is safely on SQS.',
+          'A settler reads the queue and appends each event to a ledger journal in DynamoDB. Journal rows are conditional writes, so a retried message never records a payment twice.',
+          'Both services run with a read only file system, a non root user, every Linux capability dropped and images pinned by digest. They scale on CPU, memory, requests and SQS backlog per task: out within 30 to 60 seconds, back in over 10 to 15 minutes.',
+        ],
+      },
+      {
+        heading: 'A network with no way out',
+        points: [
+          'One VPC (10.24.0.0/20) across three Availability Zones and three tiers. The public tier holds only the load balancer. The app tier has no default route. The isolated tier, with Aurora, Valkey and the VPC endpoints, has only the local route.',
+          'Isolation is enforced three times: in routing, in security groups (nothing is allowed out to 0.0.0.0/0), and in network ACLs that let the isolated tier accept only ports 5432, 6379 and 443 from the app tier.',
+          'The load balancer accepts TLS 1.3 only, with no port 80 listener. AWS WAF adds managed rule groups and a limit of 1,000 requests per IP per 5 minutes.',
+        ],
+      },
+      {
+        heading: 'One region settles at a time',
+        points: [
+          'The ledger is a DynamoDB global table with Multi-Region Strong Consistency: replicas in us-east-1 and us-east-2 and a witness in us-west-2. A write is acknowledged only once it is durable in 2 of the 3 regions.',
+          'A lease with a fencing number decides which single region may settle. Authority moves only when an operator moves it, never because a lease ran out, so a recovered old primary cannot take it back on its own.',
+          'The production design adds a warm standby in us-east-2, Route 53 Application Recovery Controller routing controls, Aurora Global Database, and replicated secrets and images. It is written and tested in code but was never deployed, to keep the cost down.',
+        ],
+      },
+      {
+        heading: 'No passwords, no long lived keys',
+        points: [
+          'GitHub Actions signs in to AWS with OIDC. Aurora and Valkey use IAM authentication, so the services have no passwords.',
+          'Terraform never writes a secret value, so none ends up in state. Secrets live in Secrets Manager under customer managed KMS keys, with a rotation Lambda.',
+          'One task role per service, each under a permissions boundary, with exact ARNs and conditions that tie access to the VPC endpoint.',
+          'Terraform state sits in S3 under its own KMS key, versioned and with S3 native locking. The bucket policy refuses any write not encrypted with that key.',
+        ],
+      },
+      {
+        heading: 'A pipeline that applies exactly what was reviewed',
+        points: [
+          '12 reusable Terraform modules, a separate bootstrap, and staging and production environments.',
+          'Every pull request runs fmt, validate, terraform test, TFLint and a blocking Checkov scan, then posts the plan.',
+          'The plan is saved with a SHA-256 checksum and a keyless Sigstore signature. After merge, the apply job checks that the merged code is the code that was planned, waits for a person to approve, then applies that exact plan.',
+          'App images are scanned with Grype, signed with cosign and pushed by digest. A drift check runs a plan every 6 hours.',
+        ],
+      },
+    ],
+    decisions: [
+      {
+        title: 'A DynamoDB quorum for the ledger, not Aurora Global',
+        body: 'A synchronous 2 of 3 quorum loses no committed ledger row, and a region cut off from the others simply cannot write, so the database itself prevents split brain. The price is a cross region round trip on every journal write, and single item writes only.',
+      },
+      {
+        title: 'Failover that does not need the failing region',
+        body: 'Failover uses only data planes and the healthy region: routing controls, regional STS and a standby that already exists. Terraform is frozen during an incident, because its state lives in the primary region.',
+      },
+      {
+        title: 'VPC endpoints instead of a NAT gateway',
+        body: 'The app tier has no route to the internet and reaches AWS only through VPC endpoints. That means paying for 9 interface endpoints in each of 3 zones, in exchange for removing the internet path entirely.',
+      },
+      {
+        title: 'An approval gate built from an issue comment',
+        body: "GitHub's free plan has no required reviewers for a private repository, so the apply job opens an issue with the verified plan and waits for an approver to comment approve. The gate is enforced by the workflow, not by AWS. On a paid plan, the apply role would trust only a protected environment.",
+      },
+    ],
+    result: [
+      'Deployed through the pipeline to a real AWS account: 33 bootstrap resources, then 203 staging resources from one signed plan (203 to add, 0 to change, 0 to destroy).',
+      'It took 4 applies to go green. The first created 123 of 203 resources and hit 4 errors, each fixed in code. The fourth apply finished in 3 minutes 22 seconds.',
+      'Smoke test, all passed: TLS 1.2 refused, /healthz 200, a bad signature 401, a signed webhook 202, its replay 200 marked duplicate, and AWS WAF answering 429 after about 1,500 requests. The settler log shows the event appended to the multi region ledger.',
+      'Healthy stack: ingestor 2 of 2 tasks, settler 1 of 1, both ledger replicas active, alarms OK. Over 3 hours AWS WAF saw 3.07K requests and blocked 20 with the rate rule.',
+      '13 Terraform tests and 44 app unit tests pass. Checkov: 2,111 passed, 0 failed and 63 skipped, each skip justified.',
+      'Torn down the same day: terraform destroy removed all 203 resources in about 14 minutes, and a check afterwards found 0 Aurora snapshots, 0 ECS clusters and 0 ledger tables left in us-east-2. Staging cost about USD 1.66 for the day, in Cost Explorer.',
+      'Not measured yet: load, latency, autoscaling under load, a rollback drill and a DR drill. The failover targets stay design targets until a timed drill is run.',
+    ],
+    lessons: [
+      "AWS rejected GitHub's OIDC token because the repository uses the immutable subject format, which carries numeric owner and repository IDs. I updated the trust policy on all 5 CI roles to match.",
+      'My own state bucket policy refused the state migration, because the lock file was not encrypted with the state key. Naming the key in the backend config fixed it, and proved the guardrail works.',
+      "The ledger KMS key's explicit deny and the journal's append only policy both blocked DynamoDB's own replication role, which calls KMS directly. Each got one narrow exception for that service role.",
+      'Fargate could not pull the image, because docker tag and push on the runner rewrote the manifest. Pushing straight from BuildKit fixed it.',
+      'Live logs showed the settler fencing itself every 20 seconds: a 20 second SQS poll against a 30 second lease with a 10 second margin left no time to renew. It now renews on every loop and caps the poll, and the next rolling deploy handed the lease over cleanly.',
+    ],
+    media: [
+      {
+        type: 'image',
+        src: 'aetherpay-multi-region.png',
+        alt: 'AetherPay multi region disaster recovery design: Route 53 failover records and ARC routing controls send all traffic to us-east-1, the primary. us-east-2 is a warm standby with replicated secrets, images and an Aurora Global secondary. The ledger journal has replicas in both regions and a witness in us-west-2, and commits only when 2 of 3 regions agree.',
+        caption: 'The production design across three regions: one settles at a time, and the ledger commits only when 2 of 3 agree.',
+      },
+      {
+        type: 'image',
+        src: 'aetherpay-delivery-pipeline.png',
+        alt: 'AetherPay delivery pipeline: a pull request runs lint, tests and Checkov and saves a plan with a SHA-256 checksum and a Sigstore signature. After merge the apply job verifies the merged code is the planned code, waits for a human approval on an issue, then applies the signed plan through an environment bound OIDC role. Drift detection plans every 6 hours with a read only role, and app images are scanned, signed and pushed to ECR by digest.',
+        caption: 'The delivery pipeline: a signed plan, a human approval and keyless OIDC before every apply.',
+      },
+      {
+        type: 'image',
+        src: 'aetherpay-smoke-test-ledger.png',
+        alt: 'Terminal output of the staging smoke test: TLS 1.2 refused, health check HTTP 200, wrong signature HTTP 401, correct signature HTTP 202 accepted, replay HTTP 200 duplicate, and a burst of 1,500 requests returning 1,494 HTTP 200 and 6 HTTP 429. Below it, the settler log shows journal appended for the smoke test event.',
+        caption: 'The smoke test passing, and the same event appended to the ledger journal.',
+      },
+      {
+        type: 'image',
+        src: 'aetherpay-waf-dashboard.png',
+        alt: 'AWS WAF dashboard for the staging web ACL over the last 3 hours: 3.07K requests in total, 3.05K allowed and 20 blocked',
+        caption: 'AWS WAF over 3 hours: 3.07K requests, 20 blocked by the rate rule.',
+      },
+    ],
+  },
+  {
     slug: 'kestrel-loan-platform',
     diagram: {
       width: 1800,
