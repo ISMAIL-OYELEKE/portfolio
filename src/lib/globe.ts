@@ -2,7 +2,8 @@
 import { airports, awsRegions, home, origin, zones } from '../data/globe';
 
 type Pt = { name: string; lat: number; lon: number };
-type Pin = { slug: string; region: string; city: string; lat: number; lon: number };
+type Site = { region: string; city: string; role: string; lat: number; lon: number };
+type Pin = { slug: string; region: string; city: string; lat: number; lon: number; sites?: Site[] };
 
 /* Night globe for Dark theme, a paper globe for Light theme. */
 const NIGHT = {
@@ -103,7 +104,7 @@ export async function initGlobe(root: HTMLElement) {
     ctx.fillText(text, x + (ctx.textAlign === 'right' ? -dx : dx), y + dy);
     ctx.textAlign = 'left';
   };
-  const arc = (a: Pt | Pin, b: Pt | Pin, width: number, frac = 1) => {
+  const arc = (a: { lat: number; lon: number }, b: { lat: number; lon: number }, width: number, frac = 1) => {
     const i = geo.geoInterpolate([a.lon, a.lat], [b.lon, b.lat]);
     const steps = Math.max(2, Math.ceil(40 * frac));
     const coords = Array.from({ length: steps + 1 }, (_, k) => i((k / steps) * frac));
@@ -266,11 +267,13 @@ export async function initGlobe(root: HTMLElement) {
     const r = canvas.getBoundingClientRect();
     const x = e.clientX - r.left;
     const y = e.clientY - r.top;
-    const hit = pins.findIndex((p) => {
-      if (!seen(p.lon, p.lat)) return false;
-      const [px, py] = proj([p.lon, p.lat])!;
+    const near = (q: { lat: number; lon: number }) => {
+      if (!seen(q.lon, q.lat)) return false;
+      const [px, py] = proj([q.lon, q.lat])!;
       return Math.hypot(px - x, py - y) < 16;
-    });
+    };
+    let hit = pins.findIndex(near);
+    if (hit < 0) hit = pins.findIndex((p) => !!p.sites?.some(near));
     if (hit >= 0) select(hit);
   };
   canvas.addEventListener('pointerup', end);
@@ -312,6 +315,18 @@ export async function initGlobe(root: HTMLElement) {
         const on = !!selected && selected.lat === p.lat && selected.lon === p.lon;
         dot(p, on ? 7 : 5, C.pin, on ? C.home : undefined);
         label(p, p.region, 9, p.region === 'eu-west-2' ? 15 : -8);
+      });
+      // A project spread over several regions: its other regions, linked to
+      // the main one (and to each other), drawn bolder while it is selected.
+      pins.forEach((p) => {
+        if (!p.sites) return;
+        const on = selected === p;
+        const all: (Pin | Site)[] = [p, ...p.sites];
+        all.forEach((a, i) => all.slice(i + 1).forEach((b) => arc(a, b, on ? 2 : 1)));
+        p.sites.forEach((x) => {
+          dot(x, on ? 6 : 4, C.pin, on ? C.home : undefined);
+          label(x, x.region, 9, -8, x.lon > p.lon - 10 ? 'left' : 'auto');
+        });
       });
       dot(home, 5, C.home, C.pin);
       label(home, 'Lagos', 9, 15);

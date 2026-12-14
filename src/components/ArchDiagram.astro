@@ -20,19 +20,20 @@ const { slug, alt, cropped = false, auto = false, eager = auto } = Astro.props;
 const flow = diagramFlows[slug];
 const box = cropped ? flow.crop : [0, 0, flow.w, flow.h];
 const first = flow.steps[0];
+const src = flow.src ?? `/diagrams/${slug}.svg`;
 ---
 
 <figure class:list={['adg', { 'adg--cropped': cropped }]} data-adg data-auto={auto ? '' : undefined} data-flow={JSON.stringify(flow.steps)}>
   <div class="adg__sheet">
     <svg viewBox={box.join(' ')} role="img" aria-label={alt} preserveAspectRatio="xMidYMid meet">
-      <image data-adg-img href={eager ? `/diagrams/${slug}.svg` : undefined} width={flow.w} height={flow.h}></image>
+      <image data-adg-img href={eager ? src : undefined} width={flow.w} height={flow.h}></image>
       <g data-adg-flow></g>
       <g data-adg-pk></g>
     </svg>
   </div>
   <figcaption class="adg__cap">
     <span class="adg__step" data-adg-step><b>Step {first.n} of {flow.steps.length}.</b> {first.text}</span>
-    <a class="adg__full" href={`/diagrams/${slug}.svg`} target="_blank" rel="noopener" data-adg-src>Full size</a>
+    <a class="adg__full" href={src} target="_blank" rel="noopener" data-adg-src>Full size</a>
   </figcaption>
 </figure>
 

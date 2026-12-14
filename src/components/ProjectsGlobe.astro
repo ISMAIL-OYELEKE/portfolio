@@ -20,7 +20,7 @@ const short = (t: string) => t.replace(/:.*$/, '').replace(' on AWS', '');
   class="globe"
   data-globe
   data-land="/geo/land-110m.json"
-  data-pins={JSON.stringify(pins.map(({ slug, region, city, lat, lon }) => ({ slug, region, city, lat, lon })))}
+  data-pins={JSON.stringify(pins.map(({ slug, region, city, lat, lon, sites }) => ({ slug, region, city, lat, lon, sites })))}
 >
   <div class="globe__stage">
     <canvas data-globe-canvas role="img" aria-label="Globe with a pin on each AWS region my projects run in"></canvas>
@@ -40,7 +40,15 @@ const short = (t: string) => t.replace(/:.*$/, '').replace(' on AWS', '');
           pins.map((p, i) => (
             <div data-gcard-item={i} hidden>
               <b>{p.title}</b>
-              <span class="globe__mono">{p.region} · {p.city}</span>
+              <span class="globe__mono">
+                {p.region} · {p.city}
+                {p.role && ` (${p.role})`}
+              </span>
+              {p.sites?.map((x) => (
+                <span class="globe__mono">
+                  {x.region} · {x.city} ({x.role})
+                </span>
+              ))}
               <a href={`/projects/${p.slug}`}>Read the case study</a>
             </div>
           ))
@@ -52,7 +60,10 @@ const short = (t: string) => t.replace(/:.*$/, '').replace(' on AWS', '');
             <li>
               <button type="button" data-gpin={i} aria-pressed="false">
                 <span>{short(p.title)}</span>
-                <small>{p.region}</small>
+                <small>
+                  {p.region}
+                  {p.sites && ` +${p.sites.length}`}
+                </small>
               </button>
             </li>
           ))
