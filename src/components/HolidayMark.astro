@@ -1,0 +1,42 @@
+---
+/* The small holiday touch on the logo. Drawn in the logo's own units (the
+   power button mark is 256 tall), hidden unless <html data-holiday> names it. */
+const marks: Record<string, string> = {
+  xmas: `<g transform="rotate(-8 128 30)"><path d="M96 28 C98 -20 124 -52 160 -50 C190 -48 206 -20 210 18 C200 4 188 -6 176 -4 C166 -2 162 10 162 28 Z" fill="#C8102E"/><path d="M162 28 C162 10 166 -2 176 -4 C170 8 170 18 172 28 Z" fill="#9A0C22"/><circle cx="210" cy="24" r="16" fill="#F4F5F2" stroke="#0F1E33" stroke-opacity=".18" stroke-width="4"/><rect x="84" y="16" width="90" height="28" rx="14" fill="#F4F5F2" stroke="#0F1E33" stroke-opacity=".18" stroke-width="4"/></g>`,
+  easter: `<path d="M146 30 C150 6 160 -8 176 -18" stroke="#3E7D4E" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M152 8 C130 6 116 -10 116 -28 C138 -24 152 -10 152 8 Z" fill="#3E7D4E"/><path d="M164 -6 C182 -18 202 -14 212 0 C194 10 176 6 164 -6 Z" fill="#5E9C6A"/><ellipse cx="180" cy="-34" rx="15" ry="20" fill="#F4EBD2" stroke="#E0A33A" stroke-width="5"/>`,
+  fitr: `<g transform="translate(176 -40)"><path d="M18 -32 A36 36 0 1 0 54 16 A28 28 0 1 1 18 -32 Z" fill="#E0A33A"/><path d="M56 -30 l5 11 12 1 -9 8 3 12 -11-6 -11 6 3-12 -9-8 12-1 Z" fill="#E0A33A"/></g>`,
+  indep: `<g transform="translate(168 -64)"><rect x="0" y="0" width="7" height="100" rx="3.5" fill="#8A96A8"/><rect x="7" y="4" width="28" height="44" fill="#008751"/><rect x="35" y="4" width="28" height="44" fill="#F4F5F2" stroke="#8A96A8" stroke-width="2"/><rect x="63" y="4" width="28" height="44" fill="#008751"/></g>`,
+};
+marks.adha = marks.fitr;
+---
+
+{
+  Object.entries(marks).map(([id, body]) => (
+    <svg class="holiday-mark" data-mark={id} viewBox="-20 -110 320 380" aria-hidden="true" focusable="false" set:html={body} />
+  ))
+}
+
+<script>
+  import '../scripts/holiday';
+</script>
+
+<style>
+  /* Placed over the logo: 256 logo units = the logo's height. */
+  .holiday-mark {
+    position: absolute;
+    left: calc(var(--logo-h) * -20 / 256);
+    top: calc(var(--logo-h) * -110 / 256);
+    width: calc(var(--logo-h) * 320 / 256);
+    height: calc(var(--logo-h) * 380 / 256);
+    pointer-events: none;
+    overflow: visible;
+    display: none;
+  }
+  :global(:root[data-holiday='xmas']) .holiday-mark[data-mark='xmas'],
+  :global(:root[data-holiday='easter']) .holiday-mark[data-mark='easter'],
+  :global(:root[data-holiday='fitr']) .holiday-mark[data-mark='fitr'],
+  :global(:root[data-holiday='adha']) .holiday-mark[data-mark='adha'],
+  :global(:root[data-holiday='indep']) .holiday-mark[data-mark='indep'] {
+    display: block;
+  }
+</style>
