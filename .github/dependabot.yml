@@ -1,0 +1,16 @@
+# Weekly checks for newer versions of the site's packages and of the GitHub
+# Actions the workflows use. Each update arrives as a pull request.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

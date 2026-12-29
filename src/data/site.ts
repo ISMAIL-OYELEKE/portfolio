@@ -8,7 +8,7 @@ export const site = {
   region: 'Lagos State',
   country: 'Nigeria',
   countryCode: 'NG',
-  email: 'ismailoyeleke2003@gmail.com',
+  email: 'ismail@ismailoyeleke.com',
   phone: '+2349038666601',
   phoneDisplay: '+234 903 866 6601',
   whatsapp: 'https://wa.me/2349038666601',

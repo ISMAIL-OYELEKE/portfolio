@@ -38,6 +38,7 @@ const schema = {
   title={project.metaTitle ?? project.title}
   description={project.metaDescription ?? project.summary}
   type="article"
+  image={`/og/${project.slug}.jpg`}
   schema={schema}
 >
   <article>
@@ -109,6 +110,23 @@ const schema = {
         </div>
       </div>
     </header>
+
+    {
+      project.glance && (
+        <div class="glance">
+          <div class="shell">
+            <dl class="glance__row" aria-label="Measured results at a glance">
+              {project.glance.map((g) => (
+                <div>
+                  <dt>{g.label}</dt>
+                  <dd>{g.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </div>
+      )
+    }
 
     <!-- The stage strip only sticks while the case study itself is on screen. -->
     <div class="case-track">
@@ -390,16 +408,72 @@ const schema = {
       padding-inline: 0.5rem;
     }
     .stages :global(li + li)::before {
-      width: 0.9rem;
-      margin: 0 0.3rem;
+      width: 0.7rem;
+      margin: 0 0.1rem;
     }
+    .stages :global(a) {
+      min-height: 28px;
+    }
+    /* The dot stays small; the area a thumb can hit is 28px square. */
     .stages :global(li:not(.is-active) a) {
       font-size: 0;
       gap: 0;
+      min-width: 28px;
+      justify-content: center;
     }
   }
   .case-body > [id] {
     scroll-margin-top: 140px;
+  }
+  /* Measured figures, one line under the hero. Label first in the markup so
+     it reads "label: value"; the value is shown on top. */
+  .glance {
+    border-bottom: 1px solid var(--rule);
+  }
+  .glance__row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    margin: 0;
+  }
+  .glance__row > div {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: 0.3rem;
+    padding: 1.4rem 1.25rem 1.4rem 0;
+  }
+  .glance__row > div + div {
+    padding-left: 1.25rem;
+    border-left: 1px solid var(--rule);
+  }
+  .glance__row dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 2.6vw, 2.1rem);
+    line-height: 1.05;
+    color: var(--text);
+  }
+  .glance__row dt {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  @media (max-width: 760px) {
+    .glance__row {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .glance__row > div {
+      padding-block: 1rem;
+    }
+    .glance__row > div + div:nth-child(odd) {
+      padding-left: 0;
+      border-left: 0;
+    }
+    .glance__row > div:nth-child(n + 3) {
+      border-top: 1px solid var(--rule);
+    }
   }
   .case-hero {
     padding-block: clamp(2.5rem, 6vw, 4.5rem);
@@ -418,6 +492,9 @@ const schema = {
   .crumbs a {
     color: var(--accent);
     text-decoration: none;
+    display: inline-block;
+    padding-block: 0.45rem;
+    margin-block: -0.45rem;
   }
 
   /* Everything sits on the centre line: crumbs, title and summary, then
