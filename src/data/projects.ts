@@ -19,6 +19,8 @@ export type Project = {
   build: { heading: string; points: string[] }[];
   decisions?: { title: string; body: string }[];
   result?: string[];
+  /** Up to four measured figures shown under the hero. Measured values only. */
+  glance?: { value: string; label: string }[];
   lessons?: string[];
   note?: string;
   metaTitle?: string;
@@ -31,6 +33,12 @@ export type Project = {
 export const projects: Project[] = [
   {
     slug: 'aetherpay-infrastructure',
+    glance: [
+      { value: '203', label: 'AWS resources from one signed plan' },
+      { value: '4', label: 'Applies to go green' },
+      { value: '3 min 22 s', label: 'Final apply' },
+      { value: 'USD 1.66', label: 'Staging cost for the day' },
+    ],
     diagram: {
       width: 1820,
       height: 1290,
@@ -176,6 +184,12 @@ export const projects: Project[] = [
   },
   {
     slug: 'kestrel-loan-platform',
+    glance: [
+      { value: '19,602', label: 'Requests in 8 minutes, 0 failed' },
+      { value: '58 ms', label: 'p95 latency, target 1 second' },
+      { value: '21 min', label: 'Restore drill, target 2 hours' },
+      { value: 'USD 9.20', label: 'AWS spend for the whole build' },
+    ],
     diagram: {
       width: 1800,
       height: 1260,

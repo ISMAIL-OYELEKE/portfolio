@@ -6,6 +6,18 @@ import logo from '../assets/logo/lockup-stacked-reversed.svg';
 import logoLight from '../assets/logo/lockup-stacked.svg';
 
 const year = new Date().getFullYear();
+
+// Real build facts, stamped when GitHub Actions builds the site.
+const builtAt = new Date();
+const builtLabel = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+  timeZone: 'Africa/Lagos',
+}).format(builtAt);
+const sha = (process.env.GITHUB_SHA ?? '').slice(0, 7);
 ---
 
 <footer class="footer">
@@ -46,7 +58,6 @@ const year = new Date().getFullYear();
       <h2 class="footer__heading">Contact</h2>
       <ul class="footer__list">
         <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
-        <li><a href={`tel:${site.phone}`}>{site.phoneDisplay}</a></li>
         <li><a href={site.whatsapp} rel="noopener" target="_blank">WhatsApp</a></li>
       </ul>
       <address class="footer__address">
@@ -58,6 +69,17 @@ const year = new Date().getFullYear();
 
   <div class="shell footer__base">
     <p>&copy; {year} {site.name}. All rights reserved.</p>
+    <p class="footer__build">
+      Last deployed <time datetime={builtAt.toISOString()}>{builtLabel} WAT</time>
+      {sha && (
+        <>
+          {' '}from commit{' '}
+          <a href={`https://github.com/ISMAIL-OYELEKE/portfolio/commit/${process.env.GITHUB_SHA}`} target="_blank" rel="noopener">
+            {sha}
+          </a>
+        </>
+      )}
+    </p>
     <ul class="footer__legal">
       <li><a href="/privacy">Privacy</a></li>
       <li><a href="/terms">Terms</a></li>
@@ -151,9 +173,11 @@ const year = new Date().getFullYear();
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 0.6rem;
+    gap: 0.2rem;
   }
   .footer__list a {
+    display: inline-block;
+    padding-block: 0.2rem;
     overflow-wrap: anywhere;
     color: var(--f-soft);
     font-size: 0.92rem;
@@ -218,8 +242,22 @@ const year = new Date().getFullYear();
   .footer__base p {
     margin: 0;
   }
+  .footer__build {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--f-muted);
+  }
+  .footer__build a {
+    color: inherit;
+    display: inline-block;
+    padding-block: 0.4rem;
+  }
+  .footer__build a:hover {
+    color: var(--f-hl);
+  }
   .footer__legal {
     display: flex;
+    align-items: center;
     gap: 1.25rem;
     list-style: none;
     margin: 0;
@@ -230,9 +268,11 @@ const year = new Date().getFullYear();
     color: var(--f-muted);
     font-size: 0.82rem;
     font-family: inherit;
+    line-height: inherit;
     background: none;
     border: 0;
-    padding: 0;
+    padding: 0.4rem 0;
+    display: inline-block;
     cursor: pointer;
     text-decoration: none;
   }

@@ -48,15 +48,7 @@ const schema = {
               <span class="status__name">WhatsApp</span>
               <span class="status__what">
                 <a href={site.whatsapp} target="_blank" rel="noopener">Open a chat</a>
-                <small>Quickest way to set up a call.</small>
-              </span>
-              <span class="pill pill--ok"><i></i>Operational</span>
-            </li>
-            <li>
-              <span class="status__name">Phone</span>
-              <span class="status__what">
-                <a href={`tel:${site.phone}`}>{site.phoneDisplay}</a>
-                <small>Calls on West Africa Time, UTC+1.</small>
+                <small>Quickest way to set up a call. West Africa Time, UTC+1.</small>
               </span>
               <span class="pill pill--ok"><i></i>Operational</span>
             </li>
@@ -280,7 +272,8 @@ const schema = {
     color: var(--text);
     background: transparent;
     border: 1px solid var(--rule);
-    padding: 0.2rem 0.5rem;
+    padding: 0.35rem 0.6rem;
+    min-height: 28px;
     cursor: pointer;
   }
   .copy:hover {

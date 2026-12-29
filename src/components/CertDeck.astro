@@ -17,7 +17,10 @@ const cards = [
   <div class="deck" data-deck>
     {
       cards.map((c, i) => (
-        <div class:list={['dcard', { 'dcard--major': c.major }]} tabindex="0" role="button" aria-describedby="dcard-hint">
+        <div class:list={['dcard', { 'dcard--major': c.major }]}>
+          <button type="button" class="dcard__flip visually-hidden" aria-describedby="dcard-hint" aria-expanded="false" hidden>
+            {c.name}
+          </button>
           <div class="dcard__in">
             <div class="dcard__face dcard__front">
               <span class="dcard__issuer">{c.issuer}</span>
@@ -85,6 +88,10 @@ const cards = [
     width: 170px;
     transform-origin: top left;
     transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .dcard:has(.dcard__flip:focus-visible) {
+    outline: 2px solid var(--highlight);
+    outline-offset: 4px;
   }
   .dcard__in {
     position: relative;
@@ -163,6 +170,8 @@ const cards = [
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--brand-deep);
+    display: inline-block;
+    padding-block: 0.3rem;
   }
   /* Without the script there is no flipping: show the back as a footer. */
   .deck:not(.is-live) .dcard {
@@ -201,6 +210,9 @@ const cards = [
     let dealt = false;
 
     deck.classList.add('is-live');
+    // The flip control is a real button inside each card, so the card itself
+    // is not a button wrapped around the Verify link.
+    cards.forEach((c) => c.querySelector<HTMLElement>('.dcard__flip')?.removeAttribute('hidden'));
     button.hidden = false;
 
     const section = deck.closest('section');
@@ -269,6 +281,7 @@ const cards = [
         const link = c.querySelector('a');
         const open = dealt && c.classList.contains('is-flipped');
         if (link) link.tabIndex = open ? 0 : -1;
+        c.querySelector('.dcard__flip')?.setAttribute('aria-expanded', String(open));
         // Only the face you can see is read out.
         c.querySelector('.dcard__back')?.setAttribute('aria-hidden', String(!open));
       });
@@ -297,12 +310,6 @@ const cards = [
       c.addEventListener('click', (e) => {
         if ((e.target as Element).closest('a')) return;
         flip();
-      });
-      c.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          flip();
-        }
       });
     });
 

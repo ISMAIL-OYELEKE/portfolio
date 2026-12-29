@@ -99,6 +99,13 @@ const xs = hops.map((_, i) => gap / 2 + i * gap);
   .route--miss .route__status {
     color: #e0806c;
   }
+  /* On the light page the status sits on paper, so it needs darker ink. */
+  :global([data-theme='light']) .route__status {
+    color: #1f6b43;
+  }
+  :global([data-theme='light']) .route--miss .route__status {
+    color: #a8402c;
+  }
 
   /* The run: the packet hops along, then the badge on the last hop appears. */
   .route.is-run .route__badge,

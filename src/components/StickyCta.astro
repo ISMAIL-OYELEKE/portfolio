@@ -29,6 +29,10 @@
     .sticky-cta.is-shown {
       transform: none;
     }
+    /* While the cookie banner is open it owns the bottom of the screen. */
+    :global(body:has([data-consent]:not([hidden]))) .sticky-cta.is-shown {
+      transform: translateY(110%);
+    }
     .sticky-cta .btn {
       flex: 1 1 auto;
       justify-content: center;

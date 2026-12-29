@@ -558,3 +558,18 @@ hr {
 [data-enter] > :nth-child(n + 5) {
   animation-delay: 0.32s;
 }
+
+/* Page-to-page navigation cross-fades instead of flashing, in browsers that
+   support it. No script involved; others simply load the page as before. */
+@view-transition {
+  navigation: auto;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.22s;
+}
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}
