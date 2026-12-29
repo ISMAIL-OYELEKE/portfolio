@@ -20,20 +20,20 @@
   },
   "homepage": "https://github.com/ISMAIL-OYELEKE/portfolio#readme",
   "dependencies": {
-    "@astrojs/check": "^0.9.10",
-    "@astrojs/sitemap": "^3.7.4",
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/sitemap": "^3.7.8",
     "@fontsource-variable/fraunces": "^6.0.0",
     "@fontsource/jetbrains-mono": "^6.0.0",
     "@fontsource/sora": "^6.0.0",
     "astro": "^7.3.5",
-    "d3-geo": "^3.1.1",
+    "d3-geo": "^3.1.2",
     "typescript": "^6.0.3"
   },
   "private": true,
   "type": "module",
   "devDependencies": {
-    "@types/d3-geo": "^3.1.0",
+    "@types/d3-geo": "^3.1.1",
     "aws-icons": "^3.3.0",
-    "simple-icons": "^16.34.0"
+    "simple-icons": "^16.41.0"
   }
 }
